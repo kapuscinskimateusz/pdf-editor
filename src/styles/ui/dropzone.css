@@ -1,0 +1,18 @@
+.dropzone {
+    margin: 1rem 0;
+    padding: 2rem;
+    border: 2px dashed var(--color-primary);
+    border-radius: var(--radius-md);
+    text-align: center;
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    transition:
+        background-color var(--transition-medium),
+        border-color var(--transition-medium);
+    user-select: none;
+}
+
+.dropzone--active {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary-dark);
+}

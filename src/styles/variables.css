@@ -1,0 +1,27 @@
+:root {
+    /* Kolory brand / primary */
+    --color-primary: #3498db;
+    --color-primary-dark: #2980b9;
+    --color-primary-light: #eaf4fc;
+
+    /* Kolory secondary */
+    --color-secondary: #f0f0f0;
+    --color-secondary-dark: #e0e0e0;
+
+    /* Kolory tekstu */
+    --color-text-primary: #fff;
+    --color-text-secondary: #333;
+    --color-text-muted: #555;
+    --color-text-strong: #222;
+
+    /* Powierzchnie / tła */
+    --color-surface: #fff;
+
+    /* Radiusy */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+
+    /* Transition / animacje */
+    --transition-fast: 0.15s;
+    --transition-medium: 0.25s;
+}

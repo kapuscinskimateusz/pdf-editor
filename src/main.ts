@@ -1,21 +1,34 @@
+import './styles/main.css'
+
 import { getRequiredElement } from './utils/getRequiredElement.ts'
 import { html } from './utils/html.ts'
-
-import { setupCounter } from './components/counter.ts'
+import { addPdfFiles } from './state.ts'
+import { setupDropzone } from './components/dropzone.ts'
+import { setupPdfInput } from './components/pdfInput.ts'
 
 const app = getRequiredElement<HTMLDivElement>('#app')
 
 app.innerHTML = html`
     <div>
-        <h1>Vite + TypeScript</h1>
-        <div class="card">
-            <button id="counter2" type="button"></button>
-        </div>
-        <p class="read-the-docs">
-            Click on the Vite and TypeScript logos to learn more
-        </p>
+        <label for="pdf-input" class="btn btn--secondary btn--large"
+            >Wybierz plik PDF</label
+        >
+        <input
+            id="pdf-input"
+            type="file"
+            accept="application/pdf"
+            multiple
+            style="display: none;"
+        />
     </div>
-`
-const counter = getRequiredElement<HTMLButtonElement>('#counter', app)
 
-setupCounter(counter)
+    <div class="dropzone" id="pdf-dropzone">Przeciągnij pliki PDF tutaj</div>
+
+    <div class="pdf-grid" id="pdf-grid"></div>
+`
+
+const pdfInput = getRequiredElement<HTMLInputElement>('#pdf-input', app)
+const dropzone = getRequiredElement<HTMLDivElement>('#pdf-dropzone', app)
+
+setupPdfInput(pdfInput, addPdfFiles)
+setupDropzone(dropzone, addPdfFiles)

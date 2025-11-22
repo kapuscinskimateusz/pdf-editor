@@ -1,0 +1,44 @@
+.btn {
+    display: inline-block;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-weight: bold;
+    font-family: inherit;
+    transition: background-color var(--transition-medium);
+}
+
+/* Modifiers - warianty kolorystyczne */
+.btn--primary {
+    background-color: var(--color-primary);
+    color: var(--color-text-primary);
+}
+
+.btn--primary:hover {
+    background-color: var(--color-primary-dark);
+}
+
+.btn--secondary {
+    background-color: var(--color-secondary);
+    color: var(--color-text-secondary);
+}
+
+.btn--secondary:hover {
+    background-color: var(--color-secondary-dark);
+}
+
+/* Modifiers - rozmiary */
+.btn--large {
+    padding: 0.8rem 1.6rem;
+    font-size: 1.1rem;
+}
+
+.btn--medium {
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+}
+
+.btn--small {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.875rem;
+}
