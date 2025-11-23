@@ -3,8 +3,10 @@ import './styles/main.css'
 import { getRequiredElement } from './utils/getRequiredElement.ts'
 import { html } from './utils/html.ts'
 import { addPdfFiles } from './state.ts'
+
 import { setupDropzone } from './components/dropzone.ts'
 import { setupPdfInput } from './components/pdfInput.ts'
+import { renderPdfGrid } from './components/pdfGrid.ts'
 
 const app = getRequiredElement<HTMLDivElement>('#app')
 
@@ -29,6 +31,12 @@ app.innerHTML = html`
 
 const pdfInput = getRequiredElement<HTMLInputElement>('#pdf-input', app)
 const dropzone = getRequiredElement<HTMLDivElement>('#pdf-dropzone', app)
+const pdfGrid = getRequiredElement<HTMLDivElement>('#pdf-grid', app)
 
-setupPdfInput(pdfInput, addPdfFiles)
-setupDropzone(dropzone, addPdfFiles)
+function addPdfFilesAndRender(files: File[]) {
+    addPdfFiles(files)
+    renderPdfGrid(pdfGrid)
+}
+
+setupPdfInput(pdfInput, addPdfFilesAndRender)
+setupDropzone(dropzone, addPdfFilesAndRender)

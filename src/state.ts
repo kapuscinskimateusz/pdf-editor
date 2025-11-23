@@ -1,6 +1,7 @@
 export interface PdfFile {
     file: File
     id: string
+    rendered?: boolean
 }
 
 export const pdfFiles: PdfFile[] = []
