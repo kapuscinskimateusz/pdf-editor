@@ -6,7 +6,7 @@ import { addPdfFiles } from './state.ts'
 
 import { setupDropzone } from './components/dropzone.ts'
 import { setupPdfInput } from './components/pdfInput.ts'
-import { renderPdfGrid } from './components/pdfGrid.ts'
+import { renderPdfGrid, setupPdfGridSorting } from './components/pdfGrid.ts'
 
 const app = getRequiredElement<HTMLDivElement>('#app')
 
@@ -33,10 +33,11 @@ const pdfInput = getRequiredElement<HTMLInputElement>('#pdf-input', app)
 const dropzone = getRequiredElement<HTMLDivElement>('#pdf-dropzone', app)
 const pdfGrid = getRequiredElement<HTMLDivElement>('#pdf-grid', app)
 
-function addPdfFilesAndRender(files: File[]) {
-    addPdfFiles(files)
+async function addPdfFilesAndRender(files: File[]) {
+    await addPdfFiles(files)
     renderPdfGrid(pdfGrid)
 }
 
 setupPdfInput(pdfInput, addPdfFilesAndRender)
 setupDropzone(dropzone, addPdfFilesAndRender)
+setupPdfGridSorting(pdfGrid)

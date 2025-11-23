@@ -1,31 +1,37 @@
-import * as pdfjsLib from 'pdfjs-dist'
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.mjs?url'
+import Sortable from 'sortablejs'
+import { editorPages, pdfFiles, type EditorPage } from '../state'
 
-import { pdfFiles, type PdfFile } from '../state'
+const DEFAULT_TILE_SCALE = 0.25
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
+export function setupPdfGridSorting(grid: HTMLDivElement) {
+    Sortable.create(grid, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        onEnd: () => {
+            const newOrder: EditorPage[] = []
+            grid.querySelectorAll<HTMLDivElement>('.pdf-tile').forEach(
+                (tile) => {
+                    const pageId = tile.dataset.id
+                    if (!pageId) return
 
-async function renderSinglePdfPage(
-    pdf: pdfjsLib.PDFDocumentProxy,
+                    const page = editorPages.find(({ id }) => id === pageId)
+                    if (page) newOrder.push(page)
+                }
+            )
+            editorPages.length = 0
+            editorPages.push(...newOrder)
+        },
+    })
+}
+
+function createPdfPageTile(
+    canvas: HTMLCanvasElement,
     pageNumber: number,
-    pdfId: string
+    id: string
 ) {
-    const page = await pdf.getPage(pageNumber)
-
-    const viewport = page.getViewport({ scale: 0.25 })
-    const canvas = document.createElement('canvas')
-    canvas.width = viewport.width
-    canvas.height = viewport.height
-    const context = canvas.getContext('2d')
-    if (!context) {
-        throw new Error('2D context is not available')
-    }
-
-    await page.render({ canvas, canvasContext: context, viewport }).promise
-
     const tile = document.createElement('div')
     tile.className = 'pdf-tile'
-    tile.dataset.id = `${pdfId}-${pageNumber}`
+    tile.dataset.id = id
 
     canvas.className = 'pdf-tile__canvas'
     tile.appendChild(canvas)
@@ -38,25 +44,32 @@ async function renderSinglePdfPage(
     return tile
 }
 
-async function renderSinglePdf(grid: HTMLDivElement, pdfFile: PdfFile) {
-    const arrayBuffer = await pdfFile.file.arrayBuffer()
-    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise
+async function renderPdfPageTile(page: EditorPage, scale = DEFAULT_TILE_SCALE) {
+    const pdfFile = pdfFiles.find(({ id }) => id === page.pdfId)
+    if (!pdfFile) throw new Error(`PDF file not found for page ${page.id}`)
 
-    const pagePromises: Promise<HTMLDivElement>[] = []
-    for (let i = 1; i <= pdf.numPages; i++) {
-        pagePromises.push(renderSinglePdfPage(pdf, i, pdfFile.id))
-    }
+    const pdfPage = await pdfFile.pdfDoc.getPage(page.pageNumber)
 
-    const tiles = await Promise.all(pagePromises)
-    tiles.forEach((tile) => grid.appendChild(tile))
+    const viewport = pdfPage.getViewport({ scale })
+    const canvas = document.createElement('canvas')
+    canvas.width = viewport.width
+    canvas.height = viewport.height
 
-    pdfFile.rendered = true
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error(`2D context not available for page ${page.id}`)
+
+    await pdfPage.render({ canvas, canvasContext: ctx, viewport }).promise
+
+    return createPdfPageTile(canvas, page.pageNumber, page.id)
 }
 
-export async function renderPdfGrid(grid: HTMLDivElement) {
-    for (const pdfFile of pdfFiles) {
-        if (pdfFile.rendered) continue
+export async function renderPdfGrid(grid: HTMLDivElement, scale?: number) {
+    grid.innerHTML = ''
 
-        await renderSinglePdf(grid, pdfFile)
-    }
+    const pagePromises = editorPages.map((page) =>
+        renderPdfPageTile(page, scale)
+    )
+    const tiles = await Promise.all(pagePromises)
+
+    tiles.forEach((tile) => grid.appendChild(tile))
 }

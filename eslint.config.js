@@ -37,7 +37,7 @@ export default defineConfig([
                 },
             ],
             '@typescript-eslint/no-non-null-assertion': 'error',
-            'no-console': 'warn',
+            'no-console': ['warn', { allow: ['error'] }],
         },
     },
 ])

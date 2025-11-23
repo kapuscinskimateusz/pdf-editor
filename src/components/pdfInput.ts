@@ -11,5 +11,7 @@ export function setupPdfInput(
         const pdfFiles = filterPdfFiles(target.files)
 
         if (pdfFiles.length > 0) onFiles(pdfFiles)
+
+        target.value = ''
     })
 }

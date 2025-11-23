@@ -1,16 +1,48 @@
+import pdfjsLib from './lib/pdfjs-config'
+
 export interface PdfFile {
-    file: File
     id: string
-    rendered?: boolean
+    file: File
+    pdfDoc: pdfjsLib.PDFDocumentProxy
+    pageCount: number
+}
+
+export interface EditorPage {
+    id: string
+    pdfId: string
+    pageNumber: number
 }
 
 export const pdfFiles: PdfFile[] = []
+export const editorPages: EditorPage[] = []
 
-export function addPdfFiles(files: File[]) {
-    files.forEach((file) => {
-        pdfFiles.push({
-            file,
-            id: crypto.randomUUID(),
-        })
-    })
+function createEditorPages(pdfId: string, pageCount: number): EditorPage[] {
+    return Array.from({ length: pageCount }, (_, i) => ({
+        id: crypto.randomUUID(),
+        pdfId,
+        pageNumber: i + 1,
+    }))
+}
+
+export async function addPdfFiles(files: File[]) {
+    for (const file of files) {
+        const pdfId = crypto.randomUUID()
+
+        try {
+            const arrayBuffer = await file.arrayBuffer()
+            const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer })
+                .promise
+
+            pdfFiles.push({
+                id: pdfId,
+                file,
+                pdfDoc,
+                pageCount: pdfDoc.numPages,
+            })
+
+            editorPages.push(...createEditorPages(pdfId, pdfDoc.numPages))
+        } catch (err) {
+            console.error(`Failed to load PDF ${file.name}:`, err)
+        }
+    }
 }
