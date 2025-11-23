@@ -1,12 +1,13 @@
 .pdf-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 1rem;
     margin-top: 1.5rem;
 }
 
 .pdf-tile {
-    max-width: 140px;
+    position: relative;
+    max-width: 160px;
     padding: 1rem 1rem 0.5rem;
     border: 1px solid var(--color-secondary-dark);
     border-radius: var(--radius-sm);
@@ -27,4 +28,10 @@
     margin-top: 0.5rem;
     font-size: 0.75rem;
     color: var(--color-text-muted);
+}
+
+.pdf-tile__remove {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
 }

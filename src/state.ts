@@ -46,3 +46,8 @@ export async function addPdfFiles(files: File[]) {
         }
     }
 }
+
+export function removeEditorPageById(pageId: string) {
+    const index = editorPages.findIndex((p) => p.id === pageId)
+    if (index !== -1) editorPages.splice(index, 1)
+}

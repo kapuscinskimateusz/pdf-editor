@@ -8,6 +8,11 @@
     transition: background-color var(--transition-medium);
 }
 
+.btn--icon {
+    border-radius: 50%;
+    aspect-ratio: 1/1;
+}
+
 /* Modifiers - warianty kolorystyczne */
 .btn--primary {
     background-color: var(--color-primary);
@@ -27,6 +32,15 @@
     background-color: var(--color-secondary-dark);
 }
 
+.btn--danger {
+    background-color: var(--color-danger);
+    color: var(--color-text-danger);
+}
+
+.btn--danger:hover {
+    background-color: var(--color-danger-dark);
+}
+
 /* Modifiers - rozmiary */
 .btn--large {
     padding: 0.8rem 1.6rem;
@@ -39,6 +53,6 @@
 }
 
 .btn--small {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.875rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
 }

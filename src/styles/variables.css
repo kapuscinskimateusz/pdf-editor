@@ -8,9 +8,13 @@
     --color-secondary: #f0f0f0;
     --color-secondary-dark: #e0e0e0;
 
+    --color-danger: #e74c3c;
+    --color-danger-dark: #c0392b;
+
     /* Kolory tekstu */
     --color-text-primary: #fff;
     --color-text-secondary: #333;
+    --color-text-danger: #fff;
     --color-text-muted: #555;
     --color-text-strong: #222;
 

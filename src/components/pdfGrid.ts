@@ -1,7 +1,12 @@
 import Sortable from 'sortablejs'
-import { editorPages, pdfFiles, type EditorPage } from '../state'
+import {
+    editorPages,
+    pdfFiles,
+    removeEditorPageById,
+    type EditorPage,
+} from '../state'
 
-const DEFAULT_TILE_SCALE = 0.25
+const DEFAULT_TILE_SCALE = 0.3
 
 export function setupPdfGridSorting(grid: HTMLDivElement) {
     Sortable.create(grid, {
@@ -40,6 +45,16 @@ function createPdfPageTile(
     pageNumberEl.className = 'pdf-tile__page-number'
     pageNumberEl.textContent = pageNumber.toString()
     tile.appendChild(pageNumberEl)
+
+    const removeBtn = document.createElement('button')
+    removeBtn.textContent = '🗑️'
+    removeBtn.className =
+        'pdf-tile__remove btn btn--danger btn--small btn--icon'
+    removeBtn.addEventListener('click', () => {
+        tile.remove()
+        removeEditorPageById(id)
+    })
+    tile.append(removeBtn)
 
     return tile
 }
