@@ -1,27 +1,32 @@
 import { filterPdfFiles } from '../utils/files'
 
 export function setupDropzone(
-    element: HTMLDivElement,
+    dropzone: HTMLDivElement,
     onFiles: (files: File[]) => void
 ) {
-    element.addEventListener('dragover', (event) => {
+    const setActive = (active: boolean) => {
+        dropzone.classList.toggle('dropzone--active', active)
+    }
+
+    const handleDragOver = (event: DragEvent) => {
         event.preventDefault()
-        element.classList.add('dropzone--active')
-    })
+        setActive(true)
+    }
 
-    element.addEventListener('dragleave', (_event) => {
-        element.classList.remove('dropzone--active')
-    })
+    const handleDragLeave = () => setActive(false)
 
-    element.addEventListener('drop', (event) => {
+    const handleDrop = (event: DragEvent) => {
         event.preventDefault()
-        element.classList.remove('dropzone--active')
+        setActive(false)
 
-        const dt = event.dataTransfer
-        if (!dt || !dt.files) return
+        const files = event.dataTransfer?.files
+        if (!files || files.length === 0) return
 
-        const pdfFiles = filterPdfFiles(dt.files)
-
+        const pdfFiles = filterPdfFiles(files)
         if (pdfFiles.length > 0) onFiles(pdfFiles)
-    })
+    }
+
+    dropzone.addEventListener('dragover', handleDragOver)
+    dropzone.addEventListener('dragleave', handleDragLeave)
+    dropzone.addEventListener('drop', handleDrop)
 }

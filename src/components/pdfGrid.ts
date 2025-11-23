@@ -6,101 +6,46 @@ import {
     removeEditorPageById,
     type EditorPage,
 } from '../state'
+import { BLANK_PAGE, TILE } from '../constants'
 
-const DEFAULT_TILE_SCALE = 0.3
+export type AddButtonPosition = 'left' | 'right'
 
 export function setupPdfGridSorting(grid: HTMLDivElement) {
+    const handleSortEnd = (grid: HTMLDivElement) => {
+        const newOrder: EditorPage[] = []
+        grid.querySelectorAll<HTMLDivElement>('.pdf-tile').forEach((tile) => {
+            const pageId = tile.dataset.id
+            if (!pageId) return
+
+            const page = editorPages.get().find(({ id }) => id === pageId)
+            if (page) newOrder.push(page)
+        })
+        editorPages.get().length = 0
+        editorPages.pushAll(newOrder)
+    }
+
     Sortable.create(grid, {
         animation: 150,
         ghostClass: 'sortable-ghost',
-        onEnd: () => {
-            const newOrder: EditorPage[] = []
-            grid.querySelectorAll<HTMLDivElement>('.pdf-tile').forEach(
-                (tile) => {
-                    const pageId = tile.dataset.id
-                    if (!pageId) return
-
-                    const page = editorPages.find(({ id }) => id === pageId)
-                    if (page) newOrder.push(page)
-                }
-            )
-            editorPages.length = 0
-            editorPages.push(...newOrder)
-        },
+        onEnd: () => handleSortEnd(grid),
     })
 }
 
-function createPdfPageTile(
-    canvas: HTMLCanvasElement,
-    pageNumber: number,
-    id: string,
-    grid: HTMLDivElement
-) {
-    const tile = document.createElement('div')
+export async function renderPdfGrid(grid: HTMLDivElement, scale?: number) {
+    grid.innerHTML = ''
 
-    tile.className = 'pdf-tile'
-    tile.dataset.id = id
-
-    canvas.className = 'pdf-tile__canvas'
-    tile.appendChild(canvas)
-
-    const pageNumberEl = document.createElement('div')
-    pageNumberEl.className = 'pdf-tile__page-number'
-    pageNumberEl.textContent =
-        pageNumber === 0 ? 'Pusta strona' : pageNumber.toString()
-    tile.appendChild(pageNumberEl)
-
-    const removeBtn = document.createElement('button')
-    removeBtn.textContent = '🗑️'
-    removeBtn.className =
-        'pdf-tile__remove btn btn--danger btn--small btn--icon'
-    removeBtn.addEventListener('click', () => {
-        tile.remove()
-        removeEditorPageById(id)
-    })
-    tile.appendChild(removeBtn)
-
-    const addLeftBtn = document.createElement('button')
-    addLeftBtn.textContent = '➕'
-    addLeftBtn.className =
-        'pdf-tile__add pdf-tile__add--left btn btn--secondary btn--medium btn--icon'
-    addLeftBtn.addEventListener('click', () => {
-        addNewEditorPage(id, 'left')
-        renderPdfGrid(grid)
-    })
-    tile.appendChild(addLeftBtn)
-
-    const addRightBtn = document.createElement('button')
-    addRightBtn.textContent = '➕'
-    addRightBtn.className =
-        'pdf-tile__add pdf-tile__add--right btn btn--secondary btn--medium btn--icon'
-    addRightBtn.addEventListener('click', () => {
-        addNewEditorPage(id, 'right')
-        renderPdfGrid(grid)
-    })
-    tile.appendChild(addRightBtn)
-
-    return tile
+    const tiles = await Promise.all(
+        editorPages.get().map((page) => renderPageTile(page, grid, scale))
+    )
+    tiles.forEach((tile) => grid.appendChild(tile))
 }
 
-async function renderPdfPageTile(
+async function renderPageTile(
     page: EditorPage,
     grid: HTMLDivElement,
-    scale = DEFAULT_TILE_SCALE
+    scale: number = TILE.scale
 ) {
-    if (page.pageNumber === 0) {
-        const canvas = document.createElement('canvas')
-        canvas.width = 595
-        canvas.height = 842
-        const ctx = canvas.getContext('2d')
-        if (!ctx)
-            throw new Error(`2D context not available for page ${page.id}`)
-
-        ctx.fillStyle = '#fff'
-        ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-        return createPdfPageTile(canvas, 0, page.id, grid)
-    }
+    if (page.pageNumber === 0) return renderEmptyPageTile(page, grid)
 
     const pdfFile = pdfFiles.find(({ id }) => id === page.pdfId)
     if (!pdfFile) throw new Error(`PDF file not found for page ${page.id}`)
@@ -112,21 +57,92 @@ async function renderPdfPageTile(
     canvas.width = viewport.width
     canvas.height = viewport.height
 
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error(`2D context not available for page ${page.id}`)
+    const ctx = get2dContext(canvas, page.id)
 
     await pdfPage.render({ canvas, canvasContext: ctx, viewport }).promise
 
     return createPdfPageTile(canvas, page.pageNumber, page.id, grid)
 }
 
-export async function renderPdfGrid(grid: HTMLDivElement, scale?: number) {
-    grid.innerHTML = ''
+async function renderEmptyPageTile(page: EditorPage, grid: HTMLDivElement) {
+    const canvas = document.createElement('canvas')
+    canvas.width = BLANK_PAGE.width
+    canvas.height = BLANK_PAGE.height
 
-    const pagePromises = editorPages.map((page) =>
-        renderPdfPageTile(page, grid, scale)
-    )
-    const tiles = await Promise.all(pagePromises)
+    const ctx = get2dContext(canvas, page.id)
+    ctx.fillStyle = BLANK_PAGE.fillStyle
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-    tiles.forEach((tile) => grid.appendChild(tile))
+    return createPdfPageTile(canvas, 0, page.id, grid)
+}
+
+function get2dContext(canvas: HTMLCanvasElement, pageId: string) {
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+        throw new Error(`2D context not available for page ${pageId}`)
+    }
+
+    return ctx
+}
+
+function createPdfPageTile(
+    canvas: HTMLCanvasElement,
+    pageNumber: number,
+    id: string,
+    grid: HTMLDivElement
+) {
+    const tile = document.createElement('div')
+    tile.dataset.id = id
+    tile.className = 'pdf-tile'
+    canvas.className = 'pdf-tile__canvas'
+
+    tile.appendChild(canvas)
+    tile.appendChild(createPageNumberEl(pageNumber))
+    tile.appendChild(createRemoveButton(id, tile))
+    tile.appendChild(createAddButton(id, 'left', grid))
+    tile.appendChild(createAddButton(id, 'right', grid))
+
+    return tile
+}
+
+function createPageNumberEl(pageNumber: number) {
+    const el = document.createElement('div')
+    el.className = 'pdf-tile__page-number'
+    el.textContent = pageNumber === 0 ? 'Pusta strona' : pageNumber.toString()
+
+    return el
+}
+
+function createRemoveButton(
+    referencePageId: string,
+    referenceTile: HTMLDivElement
+) {
+    const btn = document.createElement('button')
+    btn.textContent = '🗑️'
+    btn.className = 'pdf-tile__remove btn btn--danger btn--small btn--icon'
+    btn.addEventListener('click', () => {
+        referenceTile.remove()
+        removeEditorPageById(referencePageId)
+    })
+
+    return btn
+}
+
+function createAddButton(
+    referencePageId: string,
+    position: AddButtonPosition,
+    grid: HTMLDivElement
+) {
+    const btn = document.createElement('button')
+    btn.textContent = '➕'
+    btn.classList = [
+        'pdf-tile__add btn btn--secondary btn--medium btn--icon',
+        position === 'left' ? 'pdf-tile__add--left' : 'pdf-tile__add--right',
+    ].join(' ')
+    btn.addEventListener('click', () => {
+        addNewEditorPage(referencePageId, position)
+        renderPdfGrid(grid)
+    })
+
+    return btn
 }

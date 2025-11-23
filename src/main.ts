@@ -12,26 +12,47 @@ import { setupPdfSave } from './components/pdfSave.ts'
 const app = getRequiredElement<HTMLDivElement>('#app')
 
 app.innerHTML = html`
-    <div>
-        <label for="pdf-input" class="btn btn--primary btn--large"
-            >Wybierz plik PDF</label
-        >
-        <input
-            id="pdf-input"
-            type="file"
-            accept="application/pdf"
-            multiple
-            style="display: none;"
-        />
+    <div class="container">
+        <header class="header">
+            <h1>Edytuj PDF</h1>
+            <p>
+                Przeciągnij pliki PDF lub wybierz je z dysku, aby rozpocząć
+                edycję.
+            </p>
+
+            <div class="header__actions">
+                <div>
+                    <label for="pdf-input" class="btn btn--primary btn--large"
+                        >Wybierz plik PDF</label
+                    >
+                    <input
+                        id="pdf-input"
+                        type="file"
+                        accept="application/pdf"
+                        multiple
+                        style="display: none;"
+                    />
+                </div>
+
+                <div class="dropzone" id="pdf-dropzone">
+                    Przeciągnij pliki PDF tutaj
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="pdf-grid" id="pdf-grid"></div>
+
+            <button
+                type="button"
+                id="pdf-save"
+                class="btn btn--primary btn--large"
+                style="display: none;"
+            >
+                Zapisz PDF
+            </button>
+        </main>
     </div>
-
-    <div class="dropzone" id="pdf-dropzone">Przeciągnij pliki PDF tutaj</div>
-
-    <div class="pdf-grid" id="pdf-grid"></div>
-
-    <button type="button" id="pdf-save" class="btn btn--primary btn--large">
-        Zapisz PDF
-    </button>
 `
 
 const pdfInput = getRequiredElement<HTMLInputElement>('#pdf-input', app)

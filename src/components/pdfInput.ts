@@ -4,7 +4,7 @@ export function setupPdfInput(
     element: HTMLInputElement,
     onFiles: (files: File[]) => void
 ) {
-    element.addEventListener('change', (event) => {
+    const handleChange = (event: Event) => {
         const target = event.target as HTMLInputElement
         if (!target.files || target.files.length === 0) return
 
@@ -13,5 +13,7 @@ export function setupPdfInput(
         if (pdfFiles.length > 0) onFiles(pdfFiles)
 
         target.value = ''
-    })
+    }
+
+    element.addEventListener('change', handleChange)
 }
