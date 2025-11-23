@@ -26,6 +26,7 @@
         "vite": "^7.2.4"
     },
     "dependencies": {
+        "pdf-lib": "^1.17.1",
         "pdfjs-dist": "^5.4.394",
         "sortablejs": "^1.15.6"
     }
