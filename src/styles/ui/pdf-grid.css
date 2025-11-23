@@ -14,6 +14,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    transition: opacity var(--transition-fast) scale var(--transition-fast);
+}
+
+.pdf-tile.sortable-ghost {
+    opacity: 0.95;
+    scale: 0.95;
 }
 
 .pdf-tile__canvas {
@@ -30,8 +36,35 @@
     color: var(--color-text-muted);
 }
 
+.pdf-tile:not(.sortable-chosen):hover .pdf-tile__remove {
+    opacity: 1;
+}
+
 .pdf-tile__remove {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
+    opacity: 0;
+    transition: opacity var(--transition-medium);
+}
+
+.pdf-tile:not(.sortable-chosen):hover .pdf-tile__add {
+    opacity: 1;
+}
+
+.pdf-tile__add {
+    position: absolute;
+    top: 50%;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.pdf-tile__add--left {
+    left: 0;
+    transform: translate(-50%, -50%);
+}
+
+.pdf-tile__add--right {
+    right: 0;
+    transform: translate(50%, -50%);
 }

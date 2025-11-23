@@ -12,7 +12,7 @@ const app = getRequiredElement<HTMLDivElement>('#app')
 
 app.innerHTML = html`
     <div>
-        <label for="pdf-input" class="btn btn--secondary btn--large"
+        <label for="pdf-input" class="btn btn--primary btn--large"
             >Wybierz plik PDF</label
         >
         <input

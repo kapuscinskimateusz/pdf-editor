@@ -10,7 +10,7 @@ export interface PdfFile {
 export interface EditorPage {
     id: string
     pdfId: string
-    pageNumber: number
+    pageNumber: number // 0 - Pusta strona
 }
 
 export const pdfFiles: PdfFile[] = []
@@ -50,4 +50,26 @@ export async function addPdfFiles(files: File[]) {
 export function removeEditorPageById(pageId: string) {
     const index = editorPages.findIndex((p) => p.id === pageId)
     if (index !== -1) editorPages.splice(index, 1)
+}
+
+export function addNewEditorPage(
+    referencePageId: string,
+    position: 'left' | 'right'
+) {
+    const index = editorPages.findIndex(({ id }) => id === referencePageId)
+    if (index === -1) throw new Error('Failed to add page')
+
+    const referencePage = editorPages[index]
+
+    const newPage = {
+        id: crypto.randomUUID(),
+        pdfId: referencePage.pdfId,
+        pageNumber: 0,
+    }
+
+    if (position === 'left') {
+        editorPages.splice(index, 0, newPage)
+    } else {
+        editorPages.splice(index + 1, 0, newPage)
+    }
 }
