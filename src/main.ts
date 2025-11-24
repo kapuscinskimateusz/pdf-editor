@@ -40,7 +40,7 @@ app.innerHTML = html`
             </div>
         </header>
 
-        <main>
+        <main class="main">
             <div class="pdf-grid" id="pdf-grid"></div>
 
             <button
